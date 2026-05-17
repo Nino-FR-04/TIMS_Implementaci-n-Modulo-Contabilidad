@@ -1,5 +1,6 @@
 package org.contabilidad.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -55,8 +56,12 @@ public class Asiento {
      * Lista de detalles asociados al asiento contable.
      *
      * La relación permite almacenar múltiples movimientos
-     * contables vinculados a un mismo asiento
+     * contables vinculados a un mismo asiento.
+     *
+     * Se ignora la propiedad "asiento" en la serialización
+     * para evitar referencias circulares al convertir a JSON.
      */
     @OneToMany(mappedBy = "asiento", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties("asiento")
     private List<DetalleAsiento> detalles = new ArrayList<>();
 }

@@ -107,8 +107,8 @@ public class AsientoService {
             DetalleAsiento detalle = new DetalleAsiento();
             detalle.setAsiento(asiento);
             detalle.setCuenta(cuenta);
-            det.setDebito(det.getDebito()  != null ? det.getDebito()  : BigDecimal.ZERO);
-            det.setCredito(det.getCredito() != null ? det.getCredito() : BigDecimal.ZERO);
+            detalle.setDebito(det.getDebito()   != null ? det.getDebito()  : BigDecimal.ZERO);
+            detalle.setCredito(det.getCredito() != null ? det.getCredito() : BigDecimal.ZERO);
             asiento.getDetalles().add(detalle);
         }
         return this.asientoRepository.save(asiento);
@@ -126,5 +126,42 @@ public class AsientoService {
             throw new IllegalArgumentException("Asiento no encontrado");
 
         this.asientoRepository.deleteById(id);
+    }
+
+    /**
+     * Actualiza un asiento contable existente
+     * reemplazando sus detalles por los nuevos proporcionados.
+     *
+     * Antes de actualizar se verifica la existencia
+     * del asiento y de cada cuenta asociada a los detalles.
+     *
+     * @param id identificador del asiento a modificar
+     * @param asientodto datos actualizados del asiento
+     * @return {@code Asiento} - asiento modificado y almacenado
+     * @throws IllegalArgumentException si el asiento
+     * o alguna cuenta no existe
+     */
+    @Transactional
+    public Asiento editarAsiento(Long id, AsientoDTO asientodto) {
+        Asiento asiento = this.asientoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Asiento no encontrado: " + id));
+
+        asiento.setFecha(asientodto.getFecha());
+        asiento.setDescripcion(asientodto.getDescripcion().trim());
+        asiento.getDetalles().clear();
+
+        for (DetalleDTO det : asientodto.getDetalles()) {
+            Cuenta cuenta = this.cuentaRepository.findById(det.getCuentaId())
+                    .orElseThrow(() -> new IllegalArgumentException("Cuenta no encontrada: " + det.getCuentaId()));
+
+            DetalleAsiento detalle = new DetalleAsiento();
+            detalle.setAsiento(asiento);
+            detalle.setCuenta(cuenta);
+            detalle.setDebito(det.getDebito()   != null ? det.getDebito()  : BigDecimal.ZERO);
+            detalle.setCredito(det.getCredito() != null ? det.getCredito() : BigDecimal.ZERO);
+            asiento.getDetalles().add(detalle);
+        }
+
+        return this.asientoRepository.save(asiento);
     }
 }

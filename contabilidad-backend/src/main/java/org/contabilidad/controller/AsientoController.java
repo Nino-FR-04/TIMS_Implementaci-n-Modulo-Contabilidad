@@ -83,4 +83,25 @@ public class AsientoController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    /**
+     * Actualiza un asiento contable existente
+     * según su identificador.
+     *
+     * Permite modificar la fecha, descripción
+     * y las líneas de detalle del asiento.
+     *
+     * @param id identificador del asiento a modificar
+     * @param req datos actualizados del asiento
+     * @return {@code ResponseEntity} - asiento modificado
+     * o mensaje de error si ocurre una validación
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<?> editarAsiento(@PathVariable Long id, @RequestBody AsientoDTO req) {
+        try {
+            return ResponseEntity.ok(this.asientoService.editarAsiento(id, req));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

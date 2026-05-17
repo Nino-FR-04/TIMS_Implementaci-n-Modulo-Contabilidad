@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.contabilidad.dto.CuentaDTO;
 import org.contabilidad.model.Cuenta;
 import org.contabilidad.repository.CuentaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
